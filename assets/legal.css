@@ -1,0 +1,168 @@
+/* Clairlune legal pages (phase 02, #522; phase 03, #523): privacy, terms and support, en and vi/, written by
+   tools/gen_site_legal.py.
+   Loaded after tokens.css and site.css (header, footer, type, background). Numbers from
+   docs/plans/m9-site/README.md section 4 > Pháp lý: text column at most 72ch, sticky table of contents 240 px wide
+   from 960 px, H1 display-l, H2 title-l, body body-l --ink-2, links --brass, table borders --line.
+   Only var(--…) from tokens.css. No animation or transition: these pages stay still. */
+
+/* Jumps from the table of contents land at once, clear of the sticky header. */
+html {
+  scroll-behavior: auto;
+  scroll-padding-top: calc(var(--bar) + var(--space-6));
+}
+
+/* Header: logo and language pill only (no anchor links), so the pill keeps to the right at every width. */
+.legal-page .top .brand { margin-inline-end: auto; }
+
+.legal { padding-block: var(--space-8) var(--block-pad); }
+
+/* Layout: one column (title, contents, text) below 960 px; from 960 px the contents stick on the left, under the
+   logo, and the title and text end under the language pill (spare width of the 1120 px frame goes between). */
+.legal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 72ch);
+  grid-template-areas: "head" "toc" "body";
+  row-gap: var(--space-8);
+}
+.legal-head { grid-area: head; }
+.toc { grid-area: toc; }
+.legal-body { grid-area: body; }
+@media (min-width: 960px) {
+  .legal { padding-top: var(--space-12); }
+  .legal-grid {
+    grid-template-columns: 240px minmax(0, 72ch);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "toc head" "toc body";
+    justify-content: space-between;
+    column-gap: var(--space-12);
+  }
+  .toc {
+    position: sticky;
+    top: calc(var(--bar) + var(--space-6));
+    align-self: start;
+    max-height: calc(100vh - var(--bar) - var(--space-12));
+    overflow-y: auto;
+  }
+}
+
+/* Title and date */
+.legal-head h1 {
+  font-size: var(--type-display-l-size);
+  line-height: var(--type-display-l-line);
+  font-weight: var(--type-display-l-weight);
+  letter-spacing: var(--type-display-l-tracking);
+}
+.legal-date {
+  margin-top: var(--space-3);
+  color: var(--ink-3);
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+}
+
+/* Table of contents: a plain list of links; the part being read (aria-current, set by the page script) in brass. */
+.toc {
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+}
+.toc-title {
+  color: var(--ink-3);
+  font-size: var(--type-label-m-size);
+  line-height: var(--type-label-m-line);
+  font-weight: var(--type-label-m-weight);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.toc ol {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--line);
+}
+.toc a {
+  display: block;
+  margin-left: -1px;
+  padding: var(--space-2) 0 var(--space-2) var(--space-4);
+  border-left: 2px solid transparent;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.toc a:hover { color: var(--ink); }
+.toc a[aria-current] {
+  border-left-color: var(--brass);
+  color: var(--brass);
+}
+
+/* Text */
+.legal-body { color: var(--ink-2); }
+.legal-body > * + *,
+.legal-body section > * + * { margin-top: var(--space-4); }
+.legal-body section { margin-top: var(--space-12); }
+.legal-body > :first-child { margin-top: 0; }
+.legal-body h2 {
+  font-family: var(--font-ui);
+  font-size: var(--type-title-l-size);
+  line-height: var(--type-title-l-line);
+  font-weight: var(--type-title-l-weight);
+  letter-spacing: var(--type-title-l-tracking);
+  font-variation-settings: normal;
+}
+.legal-body section > h2 + * { margin-top: var(--space-3); }
+.legal-body ul,
+.legal-body ol { padding-left: var(--space-6); }
+.legal-body li + li { margin-top: var(--space-2); }
+.legal-body li::marker { color: var(--ink-3); }
+.legal-body strong {
+  color: var(--ink);
+  font-weight: var(--type-title-l-weight);
+}
+.legal-body a {
+  color: var(--brass);
+  text-decoration-color: color-mix(in srgb, var(--brass) 50%, transparent);
+}
+.legal-body a:hover { text-decoration-color: var(--brass); }
+.legal-body code {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-xs);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: .9em;
+}
+
+/* Tables (support page, phase 03): 1 px --line borders, scroll sideways on a narrow screen. */
+.table-wrap { overflow-x: auto; }
+.legal-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+}
+.legal-body th,
+.legal-body td {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.legal-body th {
+  background: var(--surface-1);
+  color: var(--ink);
+  font-weight: var(--type-title-l-weight);
+}
+
+/* Contact card closing the support page (#523): its last part, on --surface-1 with --radius-l. */
+.legal-body .legal-card {
+  padding: var(--space-6);
+  border-radius: var(--radius-l);
+  background: var(--surface-1);
+}
+
+/* Which version prevails: set apart from the policy text. */
+.legal-body .legal-prevails {
+  margin-top: var(--space-12);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+}
