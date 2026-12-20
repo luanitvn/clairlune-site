@@ -85,8 +85,10 @@
 }
 
 /* Divider strip (with JS): 24 px of outlined white keys 28 px wide and --surface-2 black keys across the page,
-   clipped at the edge. On screen, a --brass-tint wash runs over the white keys left to right once, 18 ms apart
-   (--delay, set by keys.js). Without JS the divider stays the 1 px hairline of site.css. */
+   clipped at the edge. On screen, a --brass-tint wash runs over the white keys left to right once: the middle of
+   each key fades in and out over --dur-medium, 18 ms after the key before. It is one band that keys.js slides by
+   transform (Clair.keys.wave, #573), so the compositor moves it and no key repaints. Without JS the divider stays
+   the 1 px hairline of site.css. */
 .js .divider {
   position: relative;
   height: 24px;
@@ -103,29 +105,36 @@
   border: 1px solid var(--line);
   border-left: 0;
 }
-.seg.white::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--brass-tint);
-  opacity: 0;
-}
 .seg.black {
   z-index: 1;
   height: 62%;
   background: var(--surface-2);
 }
-.divider.is-ripple .seg.white::before {
-  animation: ripple var(--dur-medium) var(--ease-standard) var(--delay, 0ms);
+/* The wash covers only the inside of the white keys, as a fill of each key did: 1 px off the top and bottom
+   borders, and the mask drops the 1 px right border of every 28 px key (STRIP_KEY in keys.js). Black keys lie on
+   top. Its band (width and gradient from keys.js) waits just left of the strip between ripples. */
+.divider .wash {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  bottom: 1px;
+  left: 0;
+  pointer-events: none;
+  -webkit-mask-image: repeating-linear-gradient(to right, black 0 27px, transparent 27px 28px);
+  mask-image: repeating-linear-gradient(to right, black 0 27px, transparent 27px 28px);
 }
-@keyframes ripple {
-  0%, 100% { opacity: 0; }
-  50% { opacity: 1; }
+.divider .wash > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  transform: translateX(-100%);
 }
 
-/* Reduced motion: no key travel and no ripple, the strip stays still. A key still lights while it is pressed
-   (functional feedback in Studio), so nothing here touches .glow or .is-lit. Keep this block last. */
+/* Reduced motion: no key travel and no ripple, the strip stays still (keys.js starts none; this hides one already
+   running when the setting changes). A key still lights while it is pressed (functional feedback in Studio), so
+   nothing here touches .glow or .is-lit. Keep this block last. */
 @media (prefers-reduced-motion: reduce) {
   .key.is-down { transform: none; }
-  .divider.is-ripple .seg.white::before { animation: none; }
+  .divider .wash { visibility: hidden; }
 }

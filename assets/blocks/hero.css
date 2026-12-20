@@ -1,1 +1,182 @@
-/* phase 06: hero */
+/* Clairlune site hero (phase 06, #526): "Keys under the moon". The moon of keys behind the copy, then the stage where
+   notes fall onto the brass line, the felt and a C3-C5 keyboard (cropped to C4-C5 under 600 px). Numbers from
+   docs/plans/m9-site/README.md section 4. The HTML holds the still frame of t = 3.0 s; hero.js plays the loop and
+   only then is the still frame hidden, so without JS or with reduced motion the hero stands as drawn. */
+
+.hero {
+  --stage-h: clamp(200px, 30vh, 320px);
+  --keys-h: clamp(110px, 16vw, 200px);
+  --moon: min(44vw, 420px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* min(100svh, 920px) less the sticky header above it, so header and hero together fill the first view. */
+  min-height: max(640px, min(100vh - var(--bar), 920px));
+  min-height: max(640px, min(100svh - var(--bar), 920px));
+  padding-block: var(--space-8) 0;
+  overflow: hidden;
+}
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+.hero-copy .lede { margin-inline: auto; }
+.hero-copy .actions { justify-content: center; }
+
+/* Moon: the logo, centred 8 % from the top at 16 %; it rises once on load, the halo breathes (hero.js). */
+.hero-sky {
+  position: absolute;
+  top: 8%;
+  left: 0;
+  right: 0;
+  width: var(--moon);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  pointer-events: none;
+}
+.hero-moon {
+  width: 100%;
+  height: 100%;
+  opacity: .16;
+}
+.hero-moon .disc { fill: var(--ink); }
+.hero-moon .sharps { fill: var(--key-ebony); }
+.js .hero-moon { animation: hero-rise var(--dur-cinematic) var(--ease-enter) both; }
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(24px); }
+}
+/* The disc is r 46 of the 120 viewBox: 14 units in from each side. */
+.hero-halo {
+  position: absolute;
+  inset: calc(100% * 14 / 120);
+  border: 1px solid var(--brass);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+/* Stage, line, felt and keys sit at the foot of the hero, edge to edge. */
+.hero-deck {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  padding-top: var(--space-8);
+  overflow: hidden;
+}
+.hero-stage {
+  position: relative;
+  height: var(--stage-h);
+  overflow: hidden;
+  /* Notes and their glow come in out of the dark instead of from behind a hard edge. */
+  mask-image: linear-gradient(to bottom, transparent, var(--ink) 18%);
+}
+/* The lane is the keyboard's width: notes and sparks sit in its C3-C5 coordinates. */
+.hero-lane,
+.hero-frame {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+}
+.hero-lane { --w: calc(100% / 15); }
+.hero-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--brass) 12%, var(--brass) 88%, transparent);
+  box-shadow: 0 0 12px var(--brass);
+}
+.hero-keys {
+  height: var(--keys-h);
+  margin-top: var(--felt-strip);
+}
+/* Lit layer of the Player keyboard: the lower 38 % of the key in the hand colour. */
+.hero-keys .key.white > .glow {
+  top: 62%;
+  background: linear-gradient(to top, color-mix(in srgb, var(--lit) 60%, transparent), transparent);
+  box-shadow: none;
+}
+
+/* Falling notes: a white key less 8 px, right hand --moonbeam, left hand --ember, with a still glow. */
+.hero .note {
+  position: absolute;
+  left: 4px;
+  width: calc(var(--w) - 8px);
+  border-radius: 8px;
+  background: var(--moonbeam);
+  filter: drop-shadow(var(--glow-moonbeam));
+}
+.hero .note.left {
+  background: var(--ember);
+  filter: drop-shadow(var(--glow-ember));
+}
+/* A pooled note waits just above the stage; hero.js moves it down with translate only. */
+.hero-lane > .note { bottom: 100%; }
+/* A note of the still frame: --x its key, --t and --h in % of the stage height (Clair.hero.frame). */
+.hero-frame .note {
+  left: calc(var(--x) + 4px);
+  top: calc(var(--t) + 4px);
+  height: calc(var(--h) - 4px);
+}
+.hero .spark {
+  position: absolute;
+  bottom: -12px;
+  left: calc(var(--x) - 24px);
+  width: 48px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--moonbeam);
+  filter: blur(8px);
+  opacity: 0;
+}
+.hero .spark.left { background: var(--ember); }
+
+/* While hero.js plays, the still frame (its notes and lit keys) gives way to the loop. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero:not(.is-still) .hero-frame { display: none; }
+  .js .hero:not(.is-still) .key.is-lit > .glow { opacity: 0; }
+}
+
+/* Under 600 px: C4-C5. Lane and keyboard grow to 15/8 of the view and slide 7 white keys left, the moon hangs over
+   the stage behind the notes, as there is no room above the copy for it. */
+@media (max-width: 599.98px) {
+  /* Three lines of title on a phone: tighter gaps keep the keys in the first screen. */
+  .hero {
+    --stage-min: 160px;
+    padding-top: var(--space-6);
+  }
+  /* Header and hero fill the first view (#574): the deck takes the room the copy leaves and the stage grows into it
+     from --stage-min up to --stage-h; any room past that stays above the stage. Copy too tall for the view (large
+     text) grows the hero instead, with the stage at --stage-min. hero.js rebuilds the fall for the new height. */
+  .hero-deck {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-top: var(--space-4);
+  }
+  .hero-stage {
+    flex: 1 0 var(--stage-min);
+    height: auto;
+    max-height: var(--stage-h);
+  }
+  .hero-lane { left: -87.5%; width: 187.5%; }
+  .hero-keys { flex: none; width: 187.5%; margin-left: -87.5%; }
+  /* The moon centres on the stage as it is, not as tall as it may grow. Without anchors hero.js writes the stage's
+     height to --stage-now; without JS as well the moon centres on a --stage-min stage, so it never rises over the copy
+     (it sits up to half the growth low instead). */
+  .hero-sky {
+    top: auto;
+    bottom: calc(var(--keys-h) + var(--felt-strip) + (var(--stage-now, var(--stage-min)) - var(--moon)) / 2);
+  }
+  @supports (anchor-name: --a) {
+    .hero-stage { anchor-name: --hero-stage; }
+    .hero-sky {
+      top: calc(anchor(--hero-stage center) - var(--moon) / 2);
+      bottom: auto;
+    }
+  }
+}

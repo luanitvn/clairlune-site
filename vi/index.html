@@ -68,6 +68,16 @@
 <main id="main" tabindex="-1">
 <!-- block:hero -->
 <section id="hero" class="hero" data-block="hero" aria-labelledby="hero-title">
+  <div class="hero-sky" aria-hidden="true">
+    <svg class="hero-moon" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+      <defs><clipPath id="hero-moon-disc"><circle cx="60" cy="60" r="46"/></clipPath></defs>
+      <g clip-path="url(#hero-moon-disc)">
+        <path class="disc" fill-rule="evenodd" d="M14 60a46 46 0 1 0 92 0a46 46 0 1 0-92 0zM43.47 70h2.4v40h-2.4zM74.13 70h2.4v40h-2.4z"/>
+        <path class="sharps" d="M33-2h17.8v70a4 4 0 0 1-4 4h-9.8a4 4 0 0 1-4-4zM69.2-2h17.8v70a4 4 0 0 1-4 4h-9.8a4 4 0 0 1-4-4z"/>
+      </g>
+    </svg>
+    <i class="hero-halo"></i>
+  </div>
   <div class="wrap hero-copy">
     <p class="eyebrow" data-reveal data-reveal-step="0">Đàn piano &amp; học đàn</p>
     <h1 id="hero-title" data-reveal data-reveal-step="1">Cây đàn 88 phím và một người thầy kiên nhẫn</h1>
@@ -75,6 +85,49 @@
     <div class="actions" data-reveal data-reveal-step="3">
       <button class="btn btn-soon" type="button" aria-disabled="true">Sắp có trên Google Play</button>
       <a class="btn btn-secondary" href="#learn">Xem cách học</a>
+    </div>
+  </div>
+  <div class="hero-deck" aria-hidden="true">
+    <div class="hero-stage" data-hero-stage>
+      <div class="hero-lane">
+        <div class="hero-frame">
+          <i class="note left" data-midi="48" style="--x:0%;--t:25%;--h:100%"></i>
+          <i class="note right" data-midi="60" style="--x:46.6667%;--t:75%;--h:25%"></i>
+          <i class="note right" data-midi="60" style="--x:46.6667%;--t:50%;--h:25%"></i>
+          <i class="note right" data-midi="62" style="--x:53.3333%;--t:25%;--h:25%"></i>
+          <i class="note right" data-midi="64" style="--x:60%;--t:-25%;--h:50%"></i>
+          <i class="note left" data-midi="48" style="--x:0%;--t:-25%;--h:50%"></i>
+        </div>
+      </div>
+      <i class="hero-line"></i>
+    </div>
+    <div class="hero-keys keys" data-keys="48-72">
+      <i class="felt"></i>
+      <span class="key white is-lit" data-midi="48" style="--lit:var(--ember);left:0%;width:calc(6.6667% - 2px)"><i class="glow"></i><b class="label">C3</b></span>
+      <span class="key black" data-midi="49" style="left:4.2693%;width:3.8667%"><i class="glow"></i></span>
+      <span class="key white" data-midi="50" style="left:6.6667%;width:calc(6.6667% - 2px)"><i class="glow"></i></span>
+      <span class="key black" data-midi="51" style="left:11.864%;width:3.8667%"><i class="glow"></i></span>
+      <span class="key white" data-midi="52" style="left:13.3333%;width:calc(6.6667% - 2px)"><i class="glow"></i></span>
+      <span class="key white" data-midi="53" style="left:20%;width:calc(6.6667% - 2px)"><i class="glow"></i></span>
+      <span class="key black" data-midi="54" style="left:24.1533%;width:3.8667%"><i class="glow"></i></span>
+      <span class="key white" data-midi="55" style="left:26.6667%;width:calc(6.6667% - 2px)"><i class="glow"></i></span>
+      <span class="key black" data-midi="56" style="left:31.4%;width:3.8667%"><i class="glow"></i></span>
+      <span class="key white" data-midi="57" style="left:33.3333%;width:calc(6.6667% - 2px)"><i class="glow"></i></span>
+      <span class="key black" data-midi="58" style="left:38.6467%;width:3.8667%"><i class="glow"></i></span>
+      <span class="key white" data-midi="59" style="left:40%;width:calc(6.6667% - 2px)"><i class="glow"></i></span>
+      <span class="key white is-lit" data-midi="60" style="left:46.6667%;width:calc(6.6667% - 2px)"><i class="glow"></i><b class="label">C4</b></span>
+      <span class="key black" data-midi="61" style="left:50.936%;width:3.8667%"><i class="glow"></i></span>
+      <span class="key white" data-midi="62" style="left:53.3333%;width:calc(6.6667% - 2px)"><i class="glow"></i></span>
+      <span class="key black" data-midi="63" style="left:58.5307%;width:3.8667%"><i class="glow"></i></span>
+      <span class="key white" data-midi="64" style="left:60%;width:calc(6.6667% - 2px)"><i class="glow"></i></span>
+      <span class="key white" data-midi="65" style="left:66.6667%;width:calc(6.6667% - 2px)"><i class="glow"></i></span>
+      <span class="key black" data-midi="66" style="left:70.82%;width:3.8667%"><i class="glow"></i></span>
+      <span class="key white" data-midi="67" style="left:73.3333%;width:calc(6.6667% - 2px)"><i class="glow"></i></span>
+      <span class="key black" data-midi="68" style="left:78.0667%;width:3.8667%"><i class="glow"></i></span>
+      <span class="key white" data-midi="69" style="left:80%;width:calc(6.6667% - 2px)"><i class="glow"></i></span>
+      <span class="key black" data-midi="70" style="left:85.3133%;width:3.8667%"><i class="glow"></i></span>
+      <span class="key white" data-midi="71" style="left:86.6667%;width:calc(6.6667% - 2px)"><i class="glow"></i></span>
+      <span class="key white" data-midi="72" style="left:93.3333%;width:calc(6.6667% - 2px)"><i class="glow"></i><b class="label">C5</b></span>
     </div>
   </div>
 </section>

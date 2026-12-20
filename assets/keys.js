@@ -10,8 +10,13 @@
   var BLACK = 0.58;                                            /* black key width / white key width */
   var SHIFT = { 1: -0.12, 3: 0.12, 6: -0.15, 8: 0, 10: 0.15 }; /* black key offset, x black key width */
   var HANDS = { right: "--moonbeam", left: "--ember" };
-  var STRIP_KEY = 28;   /* px, a white key of the divider strip */
+  var STRIP_KEY = 28;   /* px, a white key of the divider strip, its 1 px right border included */
   var STRIP_STEP = 18;  /* ms between two white keys of the ripple */
+  var WAVE_STEPS = 16;  /* gradient stops per half of the ripple band */
+  var CURVES = {        /* CSS easing keywords as cubic-bezier points */
+    linear: [0, 0, 1, 1], ease: [0.25, 0.1, 0.25, 1], "ease-in": [0.42, 0, 1, 1], "ease-out": [0, 0, 0.58, 1],
+    "ease-in-out": [0.42, 0, 0.58, 1]
+  };
 
   /* note_names_letters / note_names_solfege of android/app/src/main/res/values{,-vi}/strings.xml: the white keys,
      each black key is the white key below it with a sharp. Escapes keep the file ASCII: \u266F is the sharp sign,
@@ -60,6 +65,44 @@
     var name = white >= 0 ? names[white] : names[WHITE.indexOf(pc - 1)] + SHARP;
     if (system === "letter" && pc === 0) name += Math.floor(midi / 12) - 1;
     return name;
+  }
+
+  /* Points [x, y] along a CSS easing, at WAVE_STEPS + 1 even steps of the curve's own parameter: close together
+     where it bends. cubic-bezier(x1, y1, x2, y2) or a keyword; anything else (steps(), linear(), an empty token)
+     is ease, the CSS default. */
+  function curve(css) {
+    var text = String(css || "").trim();
+    var match = /^cubic-bezier\(([^)]*)\)$/.exec(text);
+    var p = match ? match[1].split(",").map(Number) : CURVES[text];
+    if (!p || p.length !== 4 || p.some(isNaN)) p = CURVES.ease;
+    function at(a, b, t) { return 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t; }
+    var points = [];
+    for (var k = 0; k <= WAVE_STEPS; k++) {
+      var t = k / WAVE_STEPS;
+      points.push([at(p[0], p[2], t), at(p[1], p[3], t)]);
+    }
+    return points;
+  }
+
+  /* The divider ripple as one band of --brass-tint that slides across the strip (#573): the compositor only moves
+     it, nothing repaints per key. The band is one fade laid out in space, STRIP_KEY px per STRIP_STEP ms, so the
+     middle of white key n fades 0 -> 1 -> 0 over dur ms with ease on each half, n x STRIP_STEP ms after the first:
+     the per-key keyframes (0 / 50 / 100 %) it replaced. whites: white keys in the strip, ease: a CSS easing.
+     Returns { width (px), from, to (translateX in px, linear), duration (ms), stops: [[% from the left, opacity]] }. */
+  function wave(whites, dur, ease) {
+    var speed = STRIP_KEY / STRIP_STEP;
+    var width = dur * speed;
+    var middle = (STRIP_KEY - 1) / 2;
+    var stops = [];
+    /* p: progress of the fade, 0 at the band's leading right edge; first the rise, then the fall without its
+       repeated peak. Listed right to left, then turned to read left to right. */
+    var points = curve(ease);
+    points.forEach(function (xy) { stops.push([xy[0] / 2, xy[1]]); });
+    points.slice(1).forEach(function (xy) { stops.push([0.5 + xy[0] / 2, 1 - xy[1]]); });
+    stops = stops.reverse().map(function (s) { return [+((1 - s[0]) * 100).toFixed(2), +s[1].toFixed(4)]; });
+    var duration = (whites - 1) * STRIP_STEP + dur;
+    return { width: width, from: middle - width, to: middle - width + duration * speed, duration: duration,
+      stops: stops };
   }
 
   var Clair = window.Clair = window.Clair || {};
@@ -155,7 +198,8 @@
     light: light,
     press: press,
     release: release,
-    noteName: noteName
+    noteName: noteName,
+    wave: wave            /* for tools/test_site_js.mjs */
   };
 
   if (!document) return;
@@ -180,39 +224,59 @@
       var seg = make("i", "seg " + (k.black ? "black" : "white"));
       seg.style.left = +k.x.toFixed(2) + "px";
       seg.style.width = +k.w.toFixed(2) + "px";
-      if (!k.black) seg.style.setProperty("--delay", Math.round(k.x / STRIP_KEY) * STRIP_STEP + "ms");
       frag.appendChild(seg);
     });
     el.appendChild(frag);
   }
 
-  function ms(token, fallback) {
-    var value = parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue(token));
+  function token(name) {
+    return window.getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function ms(name, fallback) {
+    var value = parseFloat(token(name));
     return isNaN(value) ? fallback : value;
   }
 
-  /* One left-to-right ripple the first time the strip comes on screen; none under reduced motion. */
-  function ripple(el) {
-    if (!Clair.onScreen) return;
+  /* The ripple layer, built with the strip so that a ripple only starts an animation (no new element, no layout):
+     .wash shows through the inside of the white keys only (keys.css), its band of wave() waits left of the strip. */
+  function addWash(el, shape) {
+    var band = make("i", "");
+    band.style.width = +shape.width.toFixed(2) + "px";
+    band.style.backgroundImage = "linear-gradient(to right, " + shape.stops.map(function (s) {
+      return "color-mix(in srgb, var(--brass-tint) " + +(s[1] * 100).toFixed(2) + "%, transparent) " + s[0] + "%";
+    }).join(", ") + ")";
+    var wash = make("i", "wash");
+    wash.appendChild(band);
+    el.insertBefore(wash, el.firstChild);
+    return band;
+  }
+
+  /* One left-to-right ripple the first time the strip comes on screen; none under reduced motion. Only the band's
+     transform moves, linearly (the fade is in its gradient), so the compositor runs it and nothing repaints. */
+  function ripple(el, band, dur, ease) {
+    if (!Clair.onScreen || !band.animate) return;
     var done = false;
     Clair.onScreen(el, function () {
       if (done) return;
       done = true;
       if (Clair.still && Clair.still()) return;
-      var whites = el.querySelectorAll(".seg.white").length;
-      el.classList.add("is-ripple");
-      window.setTimeout(function () { el.classList.remove("is-ripple"); },
-        whites * STRIP_STEP + ms("--dur-medium", 320) + (Clair.TICK || 150));
+      var w = wave(el.querySelectorAll(".seg.white").length, dur, ease);
+      band.animate([{ transform: "translateX(" + +w.from.toFixed(2) + "px)" },
+        { transform: "translateX(" + +w.to.toFixed(2) + "px)" }], { duration: w.duration, easing: "linear" });
     });
   }
 
   var dividers = Array.prototype.slice.call(document.querySelectorAll("[data-divider]"));
-  var whites = whitesWanted();
-  dividers.forEach(function (el) {
-    fillStrip(el, whites);
-    ripple(el);
-  });
   if (dividers.length) {
+    var whites = whitesWanted();
+    var dur = ms("--dur-medium", 320);
+    var ease = token("--ease-standard");
+    var shape = wave(whites, dur, ease);
+    dividers.forEach(function (el) {
+      fillStrip(el, whites);
+      ripple(el, addWash(el, shape), dur, ease);
+    });
     var queued = false;
     window.addEventListener("resize", function () {
       if (queued) return;
